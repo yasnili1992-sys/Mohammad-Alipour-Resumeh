@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/publish-portfolio.yml'
       - 'resume-package.zip.part-*'
+      - 'بهروز/**'
   workflow_dispatch:
 
 permissions:
@@ -93,6 +94,12 @@ jobs:
               raise SystemExit("Requested skill was not added.")
           print(f"Verified page ({page.stat().st_size:,} bytes), {len(paths)} local images, and requested skill.")
           PY
+          # Keep the Behrouz sub-site in every Pages publication.
+          if [ -d "بهروز" ]; then
+            mkdir -p "public/بهروز"
+            cp -a "بهروز/." "public/بهروز/"
+          fi
+
           printf "" > public/.nojekyll
 
       - name: Publish static site to GitHub Pages branch
