@@ -369,13 +369,13 @@
 
     <section id="products" class="section">
       <div class="container">
-        <div class="section-header reveal">
+        <div class="section-header">
           <span class="section-kicker">محصولات و راهکارها</span>
           <h2 class="section-title">گالری محصولات و آثار تبلیغاتی فراسوی فناوری</h2>
           <p class="section-subtitle">۲۰ تصویر و پوستر تبلیغاتی با امکان بزرگ‌نمایی</p>
         </div>
 
-        <div class="catalog-toolbar glass-panel reveal">
+        <div class="catalog-toolbar glass-panel">
           <div class="search-row">
             <div class="search-input-box">
               <span class="search-icon">🔎</span>
@@ -556,12 +556,13 @@
     });
 
     function initTheme() {
-      const saved = localStorage.getItem("ff-theme") || "dark";
+      let saved = "dark";
+      try { saved = localStorage.getItem("ff-theme") || "dark"; } catch (_) {}
       document.documentElement.setAttribute("data-theme", saved);
       document.getElementById("themeToggle")?.addEventListener("click", () => {
         const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
         document.documentElement.setAttribute("data-theme", next);
-        localStorage.setItem("ff-theme", next);
+        try { localStorage.setItem("ff-theme", next); } catch (_) {}
       });
     }
 
@@ -621,8 +622,9 @@
       const search = document.getElementById("searchInput");
 
       if (pills) {
-        pills.innerHTML = CATEGORIES.map((c) => `<button class="cat-pill ${c.id==='all'?'active':''}" data-cat="${c.id}">${c.title}</button>`).join("");
+        pills.innerHTML = CATEGORIES.map((c) => `<button type="button" class="cat-pill ${c.id==='all'?'active':''}" data-cat="${c.id}">${c.title}</button>`).join("");
         pills.querySelectorAll(".cat-pill").forEach((b) => b.addEventListener("click", () => {
+          if (b.dataset.cat === "all") { showAllProducts(); return; }
           activeCategory = b.dataset.cat;
           pills.querySelectorAll(".cat-pill").forEach((x) => x.classList.remove("active"));
           b.classList.add("active");
@@ -666,7 +668,7 @@
       const count = document.getElementById("productCount");
       if (count) count.textContent = `نمایش ${list.length} از ${PRODUCTS_DATA.length} اثر`;
       if (!list.length) {
-        grid.innerHTML = `<div class="glass-panel" style="grid-column:1/-1;padding:36px;text-align:center;"><h3>محصولی یافت نشد</h3></div>`;
+        grid.innerHTML = `<div class="glass-panel" style="grid-column:1/-1;padding:36px;text-align:center;"><h3>محصولی یافت نشد</h3><button type="button" class="btn-primary" onclick="showAllProducts()">مشاهده تمام آثار</button></div>`;
         return;
       }
       grid.innerHTML = list.map((p) => `
