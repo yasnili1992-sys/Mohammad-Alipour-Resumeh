@@ -293,7 +293,8 @@
       .nav-links { display: none; }
       .hero-card { padding: 32px 22px; }
     }
-  .product-media,.showcase-img-wrap{aspect-ratio:3/4}.product-media img.prod-photo,.showcase-img-wrap img.slide-img{object-fit:contain}.card-logo-badge,.model-tag,.showcase-logo-corner{display:none}.slider-dots{flex-wrap:wrap}.slider-dot{width:12px}.slider-dot.active{width:20px}.footer{background:var(--glass-bg)}@media(max-width:480px){.navbar{padding:10px;gap:6px}.brand-logo-img{max-width:125px}.nav-actions .btn-primary{padding:8px;font-size:.7rem}.container{padding:0 12px}.products-grid{grid-template-columns:1fr}.search-input-box{min-width:0}.hero-metrics{gap:6px}.hero-card{padding:20px 14px}} </style>
+  .product-media,.showcase-img-wrap{aspect-ratio:3/4}.product-media img.prod-photo,.showcase-img-wrap img.slide-img{object-fit:contain}.card-logo-badge,.model-tag,.showcase-logo-corner{display:none}.slider-dots{flex-wrap:wrap}.slider-dot{width:12px}.slider-dot.active{width:20px}.footer{background:var(--glass-bg)}@media(max-width:480px){.navbar{padding:10px;gap:6px}.brand-logo-img{max-width:125px}.nav-actions .btn-primary{padding:8px;font-size:.7rem}.container{padding:0 12px}.products-grid{grid-template-columns:1fr}.search-input-box{min-width:0}.hero-metrics{gap:6px}.hero-card{padding:20px 14px}} #products{scroll-margin-top:110px}.products-grid{opacity:1;transform:none}
+</style>
 </head>
 <body>
   <div class="ambient-canvas" aria-hidden="true">
@@ -320,7 +321,7 @@
 
       <div class="nav-actions">
         <button id="themeToggle" class="icon-btn" title="تغییر تم روشن و تاریک" aria-label="تغییر تم">🌓</button>
-        <a href="#products" class="btn-primary">کاتالوگ محصولات</a>
+        <a href="#products" class="btn-primary" data-show-all>کاتالوگ محصولات</a>
       </div>
     </header>
   </div>
@@ -336,7 +337,7 @@
             <h1 class="hero-title">آینده مهندسی هوشمند با <span>فراسوی فناوری</span></h1>
             <p id="companyDesc" class="hero-desc"></p>
             <div class="hero-cta-group">
-              <a href="#products" class="btn-primary">مشاهده تمامی محصولات</a>
+              <a href="#products" class="btn-primary" data-show-all>مشاهده تمامی محصولات</a>
               <a href="#contact" class="btn-glass">ارتباط با کارشناسان</a>
             </div>
             <div class="hero-metrics">
@@ -387,7 +388,8 @@
           <div id="categoryPills" class="category-pills"></div>
         </div>
 
-        <div id="productsGrid" class="products-grid reveal"></div>
+        <p id="productCount" aria-live="polite" style="margin:0 0 16px;color:var(--text-secondary);"></p>
+        <div id="productsGrid" class="products-grid"></div>
       </div>
     </section>
 
@@ -546,7 +548,8 @@
       hydrateCompany();
       initHeroSlider();
       initFilters();
-      renderProducts(PRODUCTS_DATA);
+      showAllProducts();
+      document.querySelectorAll("[data-show-all]").forEach((link) => link.addEventListener("click", showAllProducts));
       renderNews();
       initScrollReveal();
       initContactForm();
@@ -637,6 +640,16 @@
       search?.addEventListener("input", applyFilters);
     }
 
+    function showAllProducts() {
+      activeCategory = "all";
+      const search = document.getElementById("searchInput");
+      const model = document.getElementById("modelFilter");
+      if (search) search.value = "";
+      if (model) model.value = "all";
+      document.querySelectorAll(".cat-pill").forEach((pill) => pill.classList.toggle("active", pill.dataset.cat === "all"));
+      renderProducts(PRODUCTS_DATA);
+    }
+
     function applyFilters() {
       const q = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
       const mod = document.getElementById("modelFilter")?.value || "all";
@@ -650,6 +663,8 @@
     function renderProducts(list) {
       const grid = document.getElementById("productsGrid");
       if (!grid) return;
+      const count = document.getElementById("productCount");
+      if (count) count.textContent = `نمایش ${list.length} از ${PRODUCTS_DATA.length} اثر`;
       if (!list.length) {
         grid.innerHTML = `<div class="glass-panel" style="grid-column:1/-1;padding:36px;text-align:center;"><h3>محصولی یافت نشد</h3></div>`;
         return;
@@ -657,7 +672,7 @@
       grid.innerHTML = list.map((p) => `
         <article class="product-card glass-panel" data-tilt>
           <div class="product-media" onclick="openLightbox('${p.image}', '${p.name} - ${p.model}')">
-            <img class="prod-photo" src="${p.image}" alt="${p.brand} - ${p.name}" loading="lazy" />
+            <img class="prod-photo" src="${p.image}" alt="${p.brand} - ${p.name}" loading="eager" />
             <span class="card-logo-badge"><img src="${COMPANY_INFO.logo}" alt="فراسوی فناوری" /></span>
             <span class="model-tag">${p.model}</span>
           </div>
@@ -730,9 +745,10 @@
     }
 
     function initScrollReveal() {
+      if (!("IntersectionObserver" in window)) { document.querySelectorAll(".reveal").forEach(el => el.classList.add("visible")); return; }
       const obs = new IntersectionObserver((entries) => {
         entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add("visible"); });
-      }, { threshold: 0.1 });
+      }, { threshold: 0 });
       document.querySelectorAll(".reveal").forEach((el) => obs.observe(el));
     }
 
