@@ -791,12 +791,31 @@ const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const workLinks=$$('.work-open[data-viewer]');
 $('.apps-nav')?.addEventListener('click',()=>{const home=$('#page-resume');if(home){home.checked=true;home.dispatchEvent(new Event('change'));}});
 const viewer=$('#viewer'), photo=$('#viewer-image'), caption=$('#viewer-caption');
+// Each full-size image and thumbnail show the same portfolio item.
+const imageAlternates=new Map();
+for(const link of workLinks){
+ const thumb=link.querySelector('img');
+ imageAlternates.set(thumb.src,link.href);
+ imageAlternates.set(link.href,thumb.src);
+}
+const attempted=new WeakSet();
+function recoverImage(img){
+ if(!(img instanceof HTMLImageElement)||!img.hasAttribute('src'))return;
+ const alternate=imageAlternates.get(img.src);
+ if(!alternate||attempted.has(img))return;
+ attempted.add(img);
+ img.src=alternate;
+}
+document.addEventListener('error',event=>recoverImage(event.target),true);
+for(const img of document.images){
+ if(img.complete&&!img.naturalWidth)recoverImage(img);
+}
 let current=-1;
 function openPhoto(i){
  if(!viewer||!photo||!workLinks.length)return false;
  current=(i+workLinks.length)%workLinks.length;
  const a=workLinks[current],thumb=a.querySelector('img');
- photo.classList.remove('zoomed');photo.src=a.getAttribute('href');photo.alt=thumb.alt;caption.textContent=thumb.alt;
+ attempted.delete(photo);photo.classList.remove('zoomed');photo.src=a.getAttribute('href');photo.alt=thumb.alt;caption.textContent=thumb.alt;
  viewer.hidden=false;document.documentElement.classList.add('viewer-open');
  $('#viewer-close')?.focus({preventScroll:true});return true;
 }
